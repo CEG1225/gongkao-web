@@ -1,0 +1,16 @@
+[Unit]
+Description=Gongkao Stack server（Rust 后端 + 题库/每日一卷/AI 讲题）
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/projects/gongkao-web
+ExecStart=/root/projects/gongkao-web/server/target/release/gongkao-server
+Environment=BIND_ADDR=0.0.0.0:8096
+Environment=ENV_FILE=/root/.hermes/.env
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

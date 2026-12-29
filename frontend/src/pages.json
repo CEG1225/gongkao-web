@@ -1,0 +1,50 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": { "navigationBarTitleText": "公考栈" }
+    },
+    {
+      "path": "pages/practice/setup",
+      "style": { "navigationBarTitleText": "刷题" }
+    },
+    {
+      "path": "pages/practice/quiz",
+      "style": { "navigationBarTitleText": "答题" }
+    },
+    {
+      "path": "pages/papers/index",
+      "style": { "navigationBarTitleText": "每日一卷" }
+    },
+    {
+      "path": "pages/news/index",
+      "style": { "navigationBarTitleText": "招考资讯" }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": { "navigationBarTitleText": "我的" }
+    },
+    {
+      "path": "pages/ai/index",
+      "style": { "navigationBarTitleText": "AI 出题" }
+    }
+  ],
+  "tabBar": {
+    "color": "#7a8794",
+    "selectedColor": "#123a5e",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/practice/setup", "text": "刷题" },
+      { "pagePath": "pages/papers/index", "text": "每日一卷" },
+      { "pagePath": "pages/mine/index", "text": "我的" }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "公考栈",
+    "navigationBarBackgroundColor": "#f5f2ec",
+    "backgroundColor": "#f5f2ec"
+  }
+}
