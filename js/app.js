@@ -41,6 +41,17 @@ function saveStore() {
 /* ---------------- 工具 ---------------- */
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* 题库里有极少数配图在源库就缺失：加载失败时换成一个小标记，避免破图 */
+document.addEventListener('error', (ev) => {
+  const img = ev.target;
+  if (!img || img.tagName !== 'IMG' || img.dataset.broken) return;
+  img.dataset.broken = '1';
+  const span = document.createElement('span');
+  span.className = 'tag warn';
+  span.textContent = '配图缺失：' + String(img.getAttribute('src') || '').split('/').pop();
+  img.replaceWith(span);
+}, true);
 const nf = (n) => Number(n || 0).toLocaleString('en-US');
 const pad2 = (n) => String(n).padStart(2, '0');
 function fmtDate(ts) {
@@ -394,7 +405,6 @@ function paintQuiz() {
   const ref = s.refs[s.idx];
   const answered = s.ans[s.idx];
   const picked = answered ? answered.pick : s.picked;
-  const nFav = Object.keys(store.fav).length;
 
   const pct = s.refs.length ? Math.round((s.idx / s.refs.length) * 100) : 0;
   const okCount = Object.values(s.ans).filter((x) => x.ok).length;
@@ -479,7 +489,6 @@ function paintQuiz() {
     <div class="note">题库：GongkaoNaoku / ERRRC xingcezhenti（仅限个人学习）。题号 ${esc(q.q)}。</div>
   </div>`;
   s.picked = answered ? answered.pick : s.picked;
-  void nFav;
 }
 
 function submitAnswer() {
@@ -522,8 +531,6 @@ function renderFinish() {
   const used = fmtDur(Date.now() - s.startedAt);
   const wrongRows = Object.entries(s.ans).filter(([, v]) => !v.ok).map(([i]) => {
     const ref = s.refs[Number(i)];
-    const q = s.q;
-    void q;
     return `<div class="row">
       <div class="main"><div class="preview">${esc(ref.t || '')}</div>
         <div class="meta">${esc(ref.m)} · ${esc(ref.c || '')}${ref.y ? ' · ' + esc(ref.y) + ' 年' : ''}</div></div>
