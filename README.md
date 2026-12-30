@@ -88,7 +88,11 @@ VITE_API_BASE=https://你的域名 npm run build:mp-weixin
 # 微信开发者工具导入 frontend/dist/build/mp-weixin
 ```
 
-- `frontend/src/manifest.json` 的 `mp-weixin.appid` 目前为空，填自己的小程序 AppID。
+- `frontend/src/manifest.json` 已填 AppID `wxedd56d08069c3333`（小程序名「行测栈」，简称「测栈」）。
+- 局域网调试（当前阶段）：后端在本机 `192.168.6.2:8096`，用
+  `VITE_API_BASE=http://192.168.6.2:8096 npm run build:mp-weixin` 构建，产物 `frontend/dist/build/mp-weixin`
+  的 `project.config.json` 已带 `appid` + `urlCheck: false`；微信开发者工具导入该目录，详情 → 本地设置勾选
+  「不校验合法域名」，手机与这台机器连同一个局域网即可真机调试。
 - 本地联调：不设 `VITE_API_BASE` 时默认请求 `http://127.0.0.1:8096`，开发者工具里勾「不校验合法域名」。
 - 小程序端：公告 / 官方入口链接用 `uni.setClipboardData` 复制外链；PDF 用 `uni.downloadFile` + `uni.openDocument`。
 - 上线还需：HTTPS 域名 + ICP 备案（微信要求）+ 域名加入 `request` / `downloadFile` 合法域名。
