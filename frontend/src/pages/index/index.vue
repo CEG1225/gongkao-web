@@ -29,6 +29,16 @@
       </view>
     </view>
 
+    <view class="card link-card" @tap="goMethods">
+      <view class="row between">
+        <view class="grow">
+          <view class="bold">花生十三方法库</view>
+          <view class="muted small mt8">资料分析速算协议（415 / 假设分配 / 截位直除）、各模块方法、时间分配与复盘</view>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+
     <view class="row between" style="margin-top: 28rpx">
       <view class="h2" style="margin: 0">最新招考资讯</view>
       <view class="muted" @tap="goNews">全部 ›</view>
@@ -78,6 +88,9 @@ function goPapers() {
 }
 function goAI() {
   uni.navigateTo({ url: '/pages/ai/index' })
+}
+function goMethods() {
+  uni.switchTab({ url: '/pages/methods/index' })
 }
 function goNews() {
   uni.navigateTo({ url: '/pages/news/index' })

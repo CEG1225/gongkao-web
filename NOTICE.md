@@ -21,3 +21,12 @@
   - 潍坊市卫健委、潍坊市教育局
   - 山东省人社厅（通知公告）
 - 抓取不复制正文，点击跳转官网原文；一切信息以官网发布为准。
+
+## 方法库（methods/）
+
+- 来自开源项目 **WangJunqing-coder/huasheng13-skill**（https://github.com/WangJunqing-coder/huasheng13-skill），
+  该仓库以 MIT 许可发布，许可全文见 `methods/LICENSE.huasheng13-skill`。
+- 内容基于花生十三公开教学视频、B 站复盘课、知乎专栏等公开渠道整理，非官方教材；
+  速算方法为公考培训行业通用方法。
+- 其中「教学示例」为自编或改编，不是真题；时政资料截止 2024 年 7 月，最新时政请另行核对。
+- 仅作个人学习参考。

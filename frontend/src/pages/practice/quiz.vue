@@ -109,7 +109,7 @@
         <!-- AI 讲题 -->
         <view v-if="answered" class="ai-box">
           <view class="row between">
-            <view class="ai-title">🤖 AI 讲题</view>
+            <view class="ai-title">🤖 AI 讲题 · 花生十三体系</view>
             <view class="btn sm accent" @tap="askExplain">{{ aiContent || aiLoading ? '再讲一遍' : 'AI 讲讲这道题' }}</view>
           </view>
           <view v-if="aiError" class="ai-error">{{ aiError }}</view>

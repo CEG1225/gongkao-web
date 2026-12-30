@@ -70,6 +70,12 @@ export const api = {
   papers() {
     return getJSON('/api/papers')
   },
+  methods() {
+    return getJSON('/api/methods')
+  },
+  method(slug) {
+    return getJSON('/api/methods/' + slug)
+  },
   generate(body) {
     return postJSON('/api/ai/generate', body, 180000)
   },

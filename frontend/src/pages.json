@@ -13,6 +13,14 @@
       "style": { "navigationBarTitleText": "答题" }
     },
     {
+      "path": "pages/methods/index",
+      "style": { "navigationBarTitleText": "方法" }
+    },
+    {
+      "path": "pages/methods/doc",
+      "style": { "navigationBarTitleText": "方法文档" }
+    },
+    {
       "path": "pages/papers/index",
       "style": { "navigationBarTitleText": "每日一卷" }
     },
@@ -37,6 +45,7 @@
     "list": [
       { "pagePath": "pages/index/index", "text": "首页" },
       { "pagePath": "pages/practice/setup", "text": "刷题" },
+      { "pagePath": "pages/methods/index", "text": "方法" },
       { "pagePath": "pages/papers/index", "text": "每日一卷" },
       { "pagePath": "pages/mine/index", "text": "我的" }
     ]

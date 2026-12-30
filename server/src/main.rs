@@ -30,6 +30,7 @@ pub struct Config {
     pub images_dir: PathBuf,
     pub dist_dir: PathBuf,
     pub papers_dir: PathBuf,
+    pub methods_dir: PathBuf,
     pub ai_base: String,
     pub ai_key: String,
     pub ai_model: String,
@@ -71,6 +72,7 @@ fn cfg() -> Config {
         images_dir: env_or("IMAGES_DIR", &base.join("images").to_string_lossy()).into(),
         dist_dir: env_or("FRONTEND_DIST", &base.join("frontend/dist/build/h5").to_string_lossy()).into(),
         papers_dir: env_or("PAPERS_DIR", "/root/projects/sd-zhi-ce/output").into(),
+        methods_dir: env_or("METHODS_DIR", &base.join("methods").to_string_lossy()).into(),
         ai_base: env_or("AI_BASE_URL", "https://opencode.ai/inference/go/openai/v1"),
         ai_key: {
             let k = env_or("AI_API_KEY", "");
@@ -140,6 +142,91 @@ async fn get_block(
 
 async fn get_news(State(st): State<Arc<AppState>>) -> Response {
     read_json(&st.cfg.data_dir.join("announcements.json")).await
+}
+
+// ---------------- 方法库（花生十三体系 markdown） ----------------
+
+const METHOD_GROUPS: &[(&str, &str)] = &[
+    ("ziliao-fenxi", "资料分析"),
+    ("ziliao-susuan", "资料分析"),
+    ("ziliao-zonghe", "资料分析"),
+    ("shuliang-guanxi", "数量关系"),
+    ("shuliang-gongshi", "数量关系"),
+    ("yanyu-lianjie", "言语理解"),
+    ("yanyu-ciyu", "言语理解"),
+    ("yanyu-zhuanxiang", "言语理解"),
+    ("panduan-tuili", "判断推理"),
+    ("panduan-guilv", "判断推理"),
+    ("panduan-tuxing", "判断推理"),
+    ("changshi-panduan", "常识判断"),
+    ("shizheng-redian", "常识判断"),
+    ("shenlun", "申论"),
+    ("shenlun-biaoda", "申论"),
+    ("shenlun-sucai", "申论"),
+    ("strategy", "策略与复盘"),
+    ("beikao-jihua", "策略与复盘"),
+    ("cuoti-muban", "策略与复盘"),
+    ("zhenti-shili", "教学示例"),
+];
+
+fn method_group(slug: &str) -> &'static str {
+    METHOD_GROUPS.iter().find(|(s, _)| *s == slug).map(|(_, g)| *g).unwrap_or("其他")
+}
+
+fn method_order(slug: &str) -> usize {
+    METHOD_GROUPS.iter().position(|(s, _)| *s == slug).unwrap_or(99)
+}
+
+fn md_title(content: &str, fallback: &str) -> String {
+    content
+        .lines()
+        .find(|l| l.starts_with("# "))
+        .map(|l| l.trim_start_matches("# ").trim().to_string())
+        .filter(|t| !t.is_empty())
+        .unwrap_or_else(|| fallback.to_string())
+}
+
+async fn list_methods(State(st): State<Arc<AppState>>) -> Json<Value> {
+    let mut docs: Vec<Value> = Vec::new();
+    if let Ok(mut rd) = tokio::fs::read_dir(&st.cfg.methods_dir).await {
+        while let Ok(Some(ent)) = rd.next_entry().await {
+            let name = ent.file_name().to_string_lossy().to_string();
+            if !name.ends_with(".md") || name.eq_ignore_ascii_case("readme.md") {
+                continue;
+            }
+            let slug = name.trim_end_matches(".md").to_string();
+            let body = tokio::fs::read_to_string(ent.path()).await.unwrap_or_default();
+            docs.push(json!({
+                "slug": slug,
+                "title": md_title(&body, &slug),
+                "group": method_group(&slug),
+                "size": body.len(),
+            }));
+        }
+    }
+    docs.sort_by_key(|d| {
+        let slug = d["slug"].as_str().unwrap_or("");
+        (method_order(slug), slug.to_string())
+    });
+    Json(json!({"ok": true, "count": docs.len(), "docs": docs}))
+}
+
+async fn get_method(State(st): State<Arc<AppState>>, AxPath(slug): AxPath<String>) -> Response {
+    if !safe_slug(&slug) {
+        return bad_request("bad slug");
+    }
+    let path = st.cfg.methods_dir.join(format!("{slug}.md"));
+    match tokio::fs::read_to_string(&path).await {
+        Ok(content) => Json(json!({
+            "ok": true,
+            "slug": slug,
+            "title": md_title(&content, &slug),
+            "group": method_group(&slug),
+            "content": content,
+        }))
+        .into_response(),
+        Err(_) => (StatusCode::NOT_FOUND, Json(json!({"error": "method not found"}))).into_response(),
+    }
 }
 
 // ---------------- 每日职测模拟卷 ----------------
@@ -249,6 +336,8 @@ async fn main() {
         .route("/api/modules/{slug}", get(get_module))
         .route("/api/q/{slug}/{block}", get(get_block))
         .route("/api/news", get(get_news))
+        .route("/api/methods", get(list_methods))
+        .route("/api/methods/{slug}", get(get_method))
         .route("/api/papers", get(list_papers))
         .route("/api/papers/{name}", get(get_paper))
         .route("/api/ai/ask", post(ai_ask))
